@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { supabase } from '../services/supabaseClient';
 
 const AuthContext = createContext();
 
@@ -53,10 +54,23 @@ export const AuthProvider = ({ children }) => {
 
   const loginAsStudent = async (email, password) => {
     setLoading(true);
-    // Simulate auth latency
-    await new Promise(r => setTimeout(r, 600));
-    setUser({ ...defaultDemoStudent, email: email || 'student@example.com' });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
+    if (error) {
+      console.error('Login error:', error);
+      throw error;
+    }
+    // Fetch the profile linked to this user
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('user_id', data.user.id)
+      .single();
+    if (profileError) {
+      console.error('Profile fetch error:', profileError);
+      throw profileError;
+    }
+    setUser(profile);
     return { success: true, role: 'student' };
   };
 
@@ -70,22 +84,51 @@ export const AuthProvider = ({ children }) => {
 
   const registerStudent = async (formData) => {
     setLoading(true);
-    await new Promise(r => setTimeout(r, 700));
-    const newStudent = {
-      ...defaultDemoStudent,
-      id: 'std-' + Date.now(),
-      name: formData.name || 'New Student',
+    // 1️⃣ Sign up with Supabase Auth
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
       email: formData.email,
-      branch: formData.branch || 'Computer Science & Engineering',
-      cgpa: Number(formData.cgpa) || 7.5,
-      backlogs: Number(formData.backlogs) || 0,
-      graduation_year: Number(formData.graduation_year) || 2026,
-      percentage_10: Number(formData.percentage_10) || 80,
-      percentage_12: Number(formData.percentage_12) || 80
+      password: formData.password,
+    });
+    if (signUpError) {
+      setLoading(false);
+      console.error('Sign‑up error:', signUpError);
+      throw signUpError;
+    }
+    const userId = signUpData.user.id;
+    // 2️⃣ Insert profile (exclude password fields)
+    const profilePayload = {
+      user_id: userId,
+      name: formData.name,
+      email: formData.email,
+      branch: formData.branch,
+      cgpa: Number(formData.cgpa),
+      backlogs: Number(formData.backlogs),
+      graduation_year: Number(formData.graduation_year),
+      percentage_10: Number(formData.percentage_10),
+      percentage_12: Number(formData.percentage_12),
     };
-    setUser(newStudent);
+    const { error: profileError } = await supabase.from('profiles').insert(profilePayload);
+    if (profileError) {
+      // If profile insertion fails, try to delete the auth user to avoid orphans (client cannot delete; just sign out)
+      await supabase.auth.signOut();
+      setLoading(false);
+      console.error('Profile insert error:', profileError);
+      throw profileError;
+    }
+    // 3️⃣ Fetch the full profile record (including generated id, timestamps)
+    const { data: profile, error: fetchError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('user_id', userId)
+      .single();
+    if (fetchError) {
+      setLoading(false);
+      console.error('Profile fetch error:', fetchError);
+      throw fetchError;
+    }
+    setUser(profile);
     setLoading(false);
-    return { success: true };
+    return { success: true, emailConfirmed: !!signUpData.user?.email_confirmed_at };
   };
 
   const updateProfile = (updates) => {

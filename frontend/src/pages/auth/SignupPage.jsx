@@ -1,16 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { GraduationCap, Mail, Lock, User, BookOpen, Award, ArrowRight } from 'lucide-react';
+import { GraduationCap, Mail, Lock, User, BookOpen, Award, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export default function SignupPage() {
   const { registerStudent, loading } = useAuth();
   const navigate = useNavigate();
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState('');
+  const [passwordError, setPasswordError] = useState(''); 
   const [formData, setFormData] = useState({
     name: 'Ananya Roy',
     email: 'ananya.roy@example.com',
-    password: 'password123',
+    password: '',
+    confirmPassword: '',
     branch: 'Computer Science & Engineering',
     cgpa: 8.5,
     backlogs: 0,
@@ -23,8 +28,44 @@ export default function SignupPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // Update password strength when password changes
+  useEffect(() => {
+    const pwd = formData.password;
+    if (!pwd) {
+      setPasswordStrength('');
+      setPasswordError('');
+      return;
+    }
+    // Simple strength criteria
+    const hasUpper = /[A-Z]/.test(pwd);
+    const hasLower = /[a-z]/.test(pwd);
+    const hasNumber = /[0-9]/.test(pwd);
+    const hasSpecial = /[!@#$%^&*]/.test(pwd);
+    const length = pwd.length;
+    let strength = 0;
+    if (length >= 8) strength++;
+    if (hasUpper) strength++;
+    if (hasLower) strength++;
+    if (hasNumber) strength++;
+    if (hasSpecial) strength++;
+    if (strength <= 2) setPasswordStrength('Weak');
+    else if (strength === 3 || strength === 4) setPasswordStrength('Medium');
+    else setPasswordStrength('Strong');
+    // Basic error if too short
+    if (length < 8) setPasswordError('Password should be at least 8 characters');
+    else setPasswordError('');
+  }, [formData.password]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formData.password !== formData.confirmPassword) {
+      alert('Passwords do not match');
+      return;
+    }
+    if (passwordError) {
+      alert(passwordError);
+      return;
+    }
     await registerStudent(formData);
     navigate('/student/dashboard');
   };
@@ -73,6 +114,61 @@ export default function SignupPage() {
                 />
               </div>
             </div>
+
+            {/* Password Field */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  placeholder="Create a password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                />
+                {/* Password Strength Indicator */}
+                {passwordStrength && (
+                  <div className="mt-1 text-xs text-slate-400">
+                    Strength: <span className={passwordStrength === 'Weak' ? 'text-red-500' : passwordStrength === 'Medium' ? 'text-yellow-500' : 'text-green-500'}>{passwordStrength}</span>
+                  </div>
+                )}
+                <button type="button" onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            {/* Confirm Password Field */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Confirm Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
+                <input
+                  type={showConfirm ? 'text' : 'password'}
+                  name="confirmPassword"
+                  placeholder="Repeat password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                  className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                />
+                {/* Confirm Password Mismatch Warning */}
+                {formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                  <div className="mt-1 text-xs text-red-500">Passwords do not match</div>
+                )}
+                <button type="button" onClick={() => setShowConfirm(!showConfirm)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
+                  aria-label={showConfirm ? 'Hide password' : 'Show password'}>
+                  {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
