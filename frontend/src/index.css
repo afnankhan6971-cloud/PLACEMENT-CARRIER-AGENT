@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root, [data-theme="light"] {
+  --background: #F7F1E7;
+  --surface: #FFFFFF;
+  --surface-secondary: #EFE6D8;
+  --primary: #C9824B;
+  --primary-hover: #E09A63;
+  --success: #3FA37C;
+  --danger: #B85C52;
+  --text-primary: #211A24;
+  --text-secondary: #625765;
+  --border: #D8CEC1;
+  --shadow: 0 4px 20px -2px rgba(23, 18, 28, 0.06);
+}
+
+[data-theme="dark"], .dark {
+  --background: #17121C;
+  --surface: #211827;
+  --surface-secondary: #2B2032;
+  --primary: #C9824B;
+  --primary-hover: #E09A63;
+  --success: #3FA37C;
+  --danger: #B85C52;
+  --text-primary: #F8F3EA;
+  --text-secondary: #C9BFCA;
+  --border: #44354B;
+  --shadow: 0 4px 25px -2px rgba(0, 0, 0, 0.4);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 250ms ease-in-out, color 250ms ease-in-out, border-color 250ms ease-in-out;
+  overflow-x: hidden;
+}
+
+/* Global Transition for smooth theme switching */
+*, *::before, *::after {
+  transition: background-color 200ms ease-in-out, border-color 200ms ease-in-out, color 200ms ease-in-out;
+}
+
+/* Glassmorphism */
+.glass-panel {
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.glass-card {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9824B;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb, [data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #44354B;
+}
+
+/* Brand Utility Classes */
+.bg-midnight { background-color: #17121C; }
+.bg-plum { background-color: #211827; }
+.bg-plum-soft { background-color: #2B2032; }
+.bg-cream { background-color: #F7F1E7; }
+.bg-cream-soft { background-color: #EFE6D8; }
+
+.text-copper { color: #C9824B; }
+.text-copper-light { color: #E09A63; }
+.text-emerald { color: #3FA37C; }
+.text-terracotta { color: #B85C52; }
+
+.border-copper { border-color: #C9824B; }
+.border-plum { border-color: #44354B; }
+.border-cream { border-color: #D8CEC1; }
+
+/* Buttons */
+.btn-copper {
+  background-color: #C9824B;
+  color: #17121C;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+.btn-copper:hover {
+  background-color: #E09A63;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -4px rgba(201, 130, 75, 0.3);
+}
+
+.btn-copper-outline {
+  background-color: transparent;
+  border: 1px solid #C9824B;
+  color: #C9824B;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+.btn-copper-outline:hover {
+  background-color: #C9824B;
+  color: #17121C;
+}
+
+.glow-copper {
+  background: radial-gradient(circle, rgba(201, 130, 75, 0.15) 0%, rgba(23, 18, 28, 0) 70%);
+}
